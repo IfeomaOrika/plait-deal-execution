@@ -1,5 +1,7 @@
 # Plait Deal Execution
 
+**Live page:** [ifeomaorika.github.io/plait-deal-execution](https://ifeomaorika.github.io/plait-deal-execution/)
+
 Routing + quote generation for Plait deals. Picks up where the scoring
 pipeline (What Sales Sees) leaves off: a scored deal enters, gets routed
 through the right approval gates, and on approval a quote PDF is generated.
