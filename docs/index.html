@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plait Deal Execution | Ifeoma Orika</title>
+<meta name="description" content="Deal desk routing and quote generation. A scored deal comes in, policy decides which approvals it needs, and once cleared it becomes an order-form PDF. n8n orchestrates; the judgment lives in tested Python.">
+<meta property="og:title" content="Plait Deal Execution">
+<meta property="og:description" content="Deal desk routing and quote generation. A scored deal comes in, policy decides which approvals it needs, and once cleared it becomes an order-form PDF. n8n orchestrates; the judgment lives in tested Python.">
+<meta property="og:type" content="website">
+<meta name="color-scheme" content="light dark">
+<style>
+:root{--bg:#f6f6f4;--card:#fff;--text:#18181b;--muted:#5f6068;--line:#e4e4e0;--ring:rgba(0,0,0,.08);
+ --accent:#1f5fbf;--accent-soft:#e8effa;--good:#127a3a;--warn:#b7791f;--crit:#c53030;
+ --c1:#1f5fbf;--c2:#e0671f;--c3:#0f9b8e;--c4:#c99a06;--c5:#b23a48;--c6:#6b4fd8;--c7:#5f6068}
+@media (prefers-color-scheme:dark){:root{--bg:#111113;--card:#1a1a1d;--text:#ececec;--muted:#a1a1aa;--line:#2c2c30;--ring:rgba(255,255,255,.08);
+ --accent:#6ea2ff;--accent-soft:#1c2a44;--good:#4ccb7a;--warn:#e9b44c;--crit:#f07171;
+ --c1:#6ea2ff;--c2:#f0894a;--c3:#38c7b7;--c4:#e2b93b;--c5:#e0687a;--c6:#9d87f2;--c7:#9a9aa3}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.wrap{max-width:1140px;margin:0 auto;padding:28px 20px 60px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-size:34px;line-height:1.15;letter-spacing:-.02em;margin:8px 0 10px}
+.lede{font-size:17px;color:var(--muted);max-width:760px;margin:0}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{display:inline-block;padding:8px 14px;border-radius:9px;border:1px solid var(--ring);background:var(--card);color:var(--text);text-decoration:none;font-size:14px;font-weight:500}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.chip{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-weight:500}
+section{margin-top:38px}
+h2{font-size:21px;letter-spacing:-.01em;margin:0 0 4px}
+h3{font-size:16px;margin:0 0 6px}
+.note{font-size:13px;color:var(--muted);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--ring);border-radius:14px;padding:20px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px}
+.tile .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.tile .v{font-size:30px;font-weight:650;letter-spacing:-.02em;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.tile .d{font-size:13px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:hover{background:var(--accent-soft)}
+.scroll{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.scroll thead th{position:sticky;top:0;background:var(--card)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+input[type=search],select{font:inherit;font-size:14px;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+.pill{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--line);white-space:nowrap}
+.pill.good{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
+.pill.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.pill.crit{background:color-mix(in srgb,var(--crit) 16%,transparent);color:var(--crit)}
+.pill.acc{background:var(--accent-soft);color:var(--accent)}
+.bar-row{display:grid;grid-template-columns:150px 1fr 56px;gap:10px;align-items:center;font-size:13px;margin:5px 0}
+.bar-track{height:14px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;background:var(--accent);border-radius:4px}
+figure{margin:0}figure img{width:100%;border-radius:10px;border:1px solid var(--line);display:block}
+figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13.5px}
+.flow .step{background:var(--card);border:1px solid var(--ring);border-radius:10px;padding:10px 12px}
+.flow .step b{display:block;font-size:13px}.flow .step span{color:var(--muted);font-size:12.5px}
+.flow .arr{color:var(--muted)}
+.callout{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:0}
+ul.tight{margin:6px 0 0;padding-left:18px}ul.tight li{margin:3px 0}
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+footer .proj{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}
+footer .proj a{text-decoration:none}
+@media (max-width:820px){.tiles{grid-template-columns:repeat(2,1fr)}.grid2,.grid3{grid-template-columns:1fr}h1{font-size:27px}.bar-row{grid-template-columns:100px 1fr 48px}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Deal desk · CPQ-style routing</div>
+  <h1>Plait Deal Execution</h1>
+  <p class="lede">Deal desk routing and quote generation. A scored deal comes in, policy decides which approvals it needs, and once cleared it becomes an order-form PDF. n8n orchestrates; the judgment lives in tested Python.</p>
+  <div class="chips"><span class="chip">Python</span><span class="chip">n8n</span><span class="chip">WeasyPrint</span><span class="chip">Deal desk policy</span><span class="chip">CPQ</span></div>
+  <div class="btns">
+    <a class="btn primary" href="https://github.com/IfeomaOrika/plait-deal-execution">View the code on GitHub</a>
+    <a class="btn" href="https://github.com/IfeomaOrika">More projects</a>
+  </div>
+</header>
+
+<div class="tiles">
+ <div class="card tile"><div class="k">Approval gates</div><div class="v">3</div><div class="d">sales manager, finance, leadership</div></div>
+ <div class="card tile"><div class="k">Deals in batch</div><div class="v">30</div><div class="d">synthetic, every branch covered</div></div>
+ <div class="card tile"><div class="k">Auto-approved</div><div class="v" id="t-auto">–</div><div class="d">no sign-off needed</div></div>
+ <div class="card tile"><div class="k">Needs approval</div><div class="v" id="t-need">–</div><div class="d">gates accumulate per deal</div></div>
+</div>
+<section><h2>Try the deal desk</h2><p class="note">This runs the same routing rules as <code>02_route_deal.py</code>. Change a deal and watch which sign-offs it needs.</p>
+<div class="grid2"><div class="card">
+ <div class="controls"><label>Tier <select id="s-tier"><option>Team</option><option>Business</option><option>Free</option></select></label>
+ <label>Terms <select id="s-terms"><option>annual</option><option>monthly</option><option>custom</option></select></label></div>
+ <label style="display:block;margin:10px 0 4px">ACV: <b id="l-acv"></b></label><input type="range" id="s-acv" min="1000" max="80000" step="500" value="12000" style="width:100%">
+ <label style="display:block;margin:14px 0 4px">Discount: <b id="l-disc"></b></label><input type="range" id="s-disc" min="0" max="50" step="1" value="10" style="width:100%">
+</div><div class="card"><div class="eyebrow">Decision</div><h3 id="r-dec" style="font-size:22px;margin:6px 0 10px"></h3><div id="r-gates" class="chips"></div><ul class="tight note" id="r-why" style="margin-top:12px"></ul></div></div></section>
+<section><h2>The policy</h2><div class="grid3">
+ <div class="card"><h3>Discount</h3><p class="note" style="margin:0">Up to 15%: automatic. 15–30%: sales manager. Over 30%: leadership, because a deep discount threatens margin.</p></div>
+ <div class="card"><h3>Terms</h3><p class="note" style="margin:0">Anything other than monthly or annual goes to finance: billing and revenue-recognition risk.</p></div>
+ <div class="card"><h3>Deal size</h3><p class="note" style="margin:0">$25k ACV and above needs leadership, about three times a typical deal. Never added twice.</p></div>
+</div></section>
+<section><h2>A batch of deals, routed</h2><p class="note">Click an approved deal to see the quote it would generate.</p>
+<div class="scroll"><table><thead><tr><th>Deal</th><th>Company</th><th>Tier</th><th class="n">ACV</th><th class="n">Discount</th><th>Terms</th><th>Gates</th></tr></thead><tbody id="deals"></tbody></table></div></section>
+<section><h2>The quote</h2><p class="note" id="q-note">Rendered from <code>templates/quote.html</code>. List price is rebuilt from the discounted ACV so the maths reconciles on the page.</p>
+<div class="card" style="padding:0;overflow:hidden;background:#fff"><iframe id="quote" title="Generated quote" style="width:100%;height:720px;border:0;display:block"></iframe></div></section>
+<section><h2>Orchestration</h2><p class="note">n8n triggers the chain; the judgment lives in tested Python. One place for the logic, not two.</p><div class="grid2">
+<figure><img src="img/n8n-workflow.png" alt="n8n workflow" loading="lazy"><figcaption>Manual trigger → generate deals → route deals → generate quote.</figcaption></figure>
+<figure><img src="img/n8n-route-node.png" alt="n8n route node output" loading="lazy"><figcaption>The routing step runs the branch tests: every path passes.</figcaption></figure></div></section>
+<section><p class="note">All deals are synthetic and Plait is fictional. This picks up where <a href="https://ifeomaorika.github.io/what-sales-sees/">What Sales Sees</a> leaves off: a scored deal enters, gets routed, and on approval becomes a quote.</p></section>
+
+<footer>
+  Built by <b>Ifeoma Orika</b>. I turn commercial, product, regulatory and trade data into decisions teams can act on.
+  <div class="proj">Other projects: <a href="https://ifeomaorika.github.io/vessel-operations-desk/">Vessel Operations Desk</a> <a href="https://ifeomaorika.github.io/flag-changes-after-sanctions/">Flag Hopping After Sanctions</a> <a href="https://ifeomaorika.github.io/west-african-port-intelligence/">West African Port Intelligence</a> <a href="https://ifeomaorika.github.io/nigerian-sector-intelligence/">Nigeria Sector Intelligence</a> <a href="https://ifeomaorika.github.io/what-sales-sees/">What Sales Sees</a> <a href="https://ifeomaorika.github.io/plait-external-intent/">Plait External Intent</a> <a href="https://ifeomaorika.github.io/plait-revenue-warehouse/">Plait Revenue Warehouse</a></div>
+</footer>
+</div>
+<script>
+const DEALS=[{"tier":"Team","acv":8399,"discount":0.07,"terms":"monthly","deal_id":"PLT-0001","contact":"Sade","company":"Onyx Metrics"},{"tier":"Team","acv":12846,"discount":0.2,"terms":"monthly","deal_id":"PLT-0002","contact":"Zainab","company":"Silverbirch"},{"tier":"Team","acv":14963,"discount":0.08,"terms":"annual","deal_id":"PLT-0003","contact":"Obi","company":"Fieldstone Analytics"},{"tier":"Team","acv":5746,"discount":0.14,"terms":"monthly","deal_id":"PLT-0004","contact":"Amara","company":"Northbeam Labs"},{"tier":"Business","acv":10111,"discount":0.2,"terms":"monthly","deal_id":"PLT-0005","contact":"Ngozi","company":"Havel & Co"},{"tier":"Team","acv":12908,"discount":0.07,"terms":"annual","deal_id":"PLT-0006","contact":"Chidi","company":"Northbeam Labs"},{"tier":"Business","acv":4364,"discount":0.12,"terms":"monthly","deal_id":"PLT-0007","contact":"Ada","company":"Tidewater Data"},{"tier":"Team","acv":28330,"discount":0.04,"terms":"monthly","deal_id":"PLT-0008","contact":"Obi","company":"Northbeam Labs"},{"tier":"Team","acv":14511,"discount":0.1,"terms":"annual","deal_id":"PLT-0009","contact":"Ada","company":"Cedar Loop"},{"tier":"Free","acv":0,"discount":0.0,"terms":"monthly","deal_id":"PLT-0010","contact":"Femi","company":"Brightmark Systems"},{"tier":"Team","acv":14568,"discount":0.33,"terms":"monthly","deal_id":"PLT-0011","contact":"Femi","company":"Mosaic Ledger"},{"tier":"Business","acv":4965,"discount":0.06,"terms":"annual","deal_id":"PLT-0012","contact":"Ngozi","company":"Tidewater Data"},{"tier":"Business","acv":8058,"discount":0.05,"terms":"annual","deal_id":"PLT-0013","contact":"Ada","company":"Grovepoint"},{"tier":"Team","acv":8340,"discount":0.02,"terms":"monthly","deal_id":"PLT-0014","contact":"Yemi","company":"Grovepoint"},{"tier":"Team","acv":10223,"discount":0.21,"terms":"annual","deal_id":"PLT-0015","contact":"Ada","company":"Northbeam Labs"},{"tier":"Business","acv":58259,"discount":0.03,"terms":"annual","deal_id":"PLT-0016","contact":"Sade","company":"Quartzline"},{"tier":"Business","acv":14657,"discount":0.03,"terms":"annual","deal_id":"PLT-0017","contact":"Ngozi","company":"Quartzline"},{"tier":"Team","acv":38608,"discount":0.1,"terms":"monthly","deal_id":"PLT-0018","contact":"Kofi","company":"Northbeam Labs"},{"tier":"Team","acv":30428,"discount":0.07,"terms":"monthly","deal_id":"PLT-0019","contact":"Yemi","company":"Fieldstone Analytics"},{"tier":"Business","acv":45791,"discount":0.08,"terms":"monthly","deal_id":"PLT-0020","contact":"Emeka","company":"Tidewater Data"},{"tier":"Business","acv":42144,"discount":0.29,"terms":"custom","deal_id":"PLT-0021","contact":"Femi","company":"Northbeam Labs"},{"tier":"Team","acv":6767,"discount":0.13,"terms":"custom","deal_id":"PLT-0022","contact":"Kofi","company":"Fieldstone Analytics"},{"tier":"Team","acv":11026,"discount":0.07,"terms":"annual","deal_id":"PLT-0023","contact":"Kofi","company":"Havel & Co"},{"tier":"Team","acv":13592,"discount":0.15,"terms":"monthly","deal_id":"PLT-0024","contact":"Femi","company":"Brightmark Systems"},{"tier":"Business","acv":4211,"discount":0.15,"terms":"monthly","deal_id":"PLT-0025","contact":"Sade","company":"Onyx Metrics"},{"tier":"Team","acv":3394,"discount":0.08,"terms":"monthly","deal_id":"PLT-0026","contact":"Chidi","company":"Quartzline"},{"tier":"Business","acv":3324,"discount":0.05,"terms":"custom","deal_id":"PLT-0027","contact":"Zainab","company":"Brightmark Systems"},{"tier":"Team","acv":6055,"discount":0.04,"terms":"monthly","deal_id":"PLT-0028","contact":"Tunde","company":"Grovepoint"},{"tier":"Business","acv":12056,"discount":0.02,"terms":"annual","deal_id":"PLT-0029","contact":"Ngozi","company":"Lanternworks"},{"tier":"Team","acv":6683,"discount":0.01,"terms":"monthly","deal_id":"PLT-0030","contact":"Sade","company":"Quartzline"}];const TPL="<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<style>\n  @page { size: A4; margin: 2cm; }\n  body { font-family: Helvetica, Arial, sans-serif; color: #1a1a2e; font-size: 11pt; }\n  .header { display: flex; justify-content: space-between; align-items: flex-start;\n            border-bottom: 3px solid #3d5af1; padding-bottom: 16px; margin-bottom: 28px; }\n  .brand { font-size: 24pt; font-weight: 700; color: #3d5af1; letter-spacing: -0.5px; }\n  .brand-sub { font-size: 9pt; color: #6b7280; margin-top: 2px; }\n  .doc-meta { text-align: right; font-size: 9pt; color: #6b7280; line-height: 1.6; }\n  .doc-meta strong { color: #1a1a2e; }\n  .parties { display: flex; justify-content: space-between; margin-bottom: 28px; }\n  .party-label { font-size: 8pt; text-transform: uppercase; letter-spacing: 0.5px;\n                 color: #9ca3af; margin-bottom: 4px; }\n  .party-name { font-size: 12pt; font-weight: 600; }\n  table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }\n  th { text-align: left; font-size: 8pt; text-transform: uppercase; letter-spacing: 0.5px;\n       color: #9ca3af; border-bottom: 1px solid #e5e7eb; padding: 8px 0; }\n  td { padding: 12px 0; border-bottom: 1px solid #f3f4f6; }\n  .right { text-align: right; }\n  .totals { margin-left: auto; width: 45%; }\n  .totals td { border: none; padding: 6px 0; }\n  .totals .grand { border-top: 2px solid #1a1a2e; font-weight: 700; font-size: 13pt; padding-top: 10px; }\n  .terms { margin-top: 32px; font-size: 9pt; color: #4b5563; line-height: 1.6;\n           background: #f9fafb; padding: 16px; border-radius: 6px; }\n  .footer { margin-top: 40px; font-size: 8pt; color: #9ca3af; text-align: center;\n            border-top: 1px solid #e5e7eb; padding-top: 12px; }\n<\/style>\n<\/head>\n<body>\n  <div class=\"header\">\n    <div>\n      <div class=\"brand\">Plait<\/div>\n      <div class=\"brand-sub\">Self-serve analytics<\/div>\n    <\/div>\n    <div class=\"doc-meta\">\n      <div><strong>Order Form<\/strong><\/div>\n      <div>Quote #: {{deal_id}}<\/div>\n      <div>Date: {{date}}<\/div>\n      <div>Valid for 30 days<\/div>\n    <\/div>\n  <\/div>\n\n  <div class=\"parties\">\n    <div>\n      <div class=\"party-label\">Prepared for<\/div>\n      <div class=\"party-name\">{{company}}<\/div>\n      <div style=\"font-size:10pt; color:#6b7280;\">Attn: {{contact}}<\/div>\n    <\/div>\n    <div style=\"text-align:right;\">\n      <div class=\"party-label\">Plan<\/div>\n      <div class=\"party-name\">{{tier}}<\/div>\n    <\/div>\n  <\/div>\n\n  <table>\n    <thead>\n      <tr><th>Description<\/th><th class=\"right\">Term<\/th><th class=\"right\">Annual value<\/th><\/tr>\n    <\/thead>\n    <tbody>\n      <tr>\n        <td>Plait {{tier}} subscription<\/td>\n        <td class=\"right\">{{terms}}<\/td>\n        <td class=\"right\">${{list_price}}<\/td>\n      <\/tr>\n    <\/tbody>\n  <\/table>\n\n  <table class=\"totals\">\n    <tr><td>List price<\/td><td class=\"right\">${{list_price}}<\/td><\/tr>\n    <tr><td>Discount ({{discount_pct}}%)<\/td><td class=\"right\">-${{discount_amt}}<\/td><\/tr>\n    <tr class=\"grand\"><td>Annual total<\/td><td class=\"right\">${{acv}}<\/td><\/tr>\n  <\/table>\n\n  <div class=\"terms\">\n    <strong>Terms:<\/strong> {{terms_note}} This order form is subject to the Plait\n    Master Subscription Agreement. Pricing reflects the annual commitment shown above.\n  <\/div>\n\n  <div class=\"footer\">\n    Plait Inc. &middot; This is a portfolio artifact using synthetic data &middot; Not a real commercial document\n  <\/div>\n<\/body>\n<\/html>\n";
+const TN={monthly:'Billed monthly.',annual:'Billed annually, paid upfront.',custom:'Non-standard payment terms as agreed during negotiation.'};
+const G={sales_manager:'Sales manager',finance:'Finance',leadership:'Leadership'};
+function route(d){const g=[],why=[];if(d.tier==='Free')return{decision:'no_quote',gates:[],why:['Free tier never produces a paid quote.']};
+ if(d.discount>0.30){g.push('leadership');why.push('Discount over 30% threatens margin.')}else if(d.discount>0.15){g.push('sales_manager');why.push('Discount between 15% and 30%.')}
+ if(!['monthly','annual'].includes(d.terms)){g.push('finance');why.push('Non-standard terms carry billing and rev-rec risk.')}
+ if(d.acv>=25000&&!g.includes('leadership')){g.push('leadership');why.push('ACV at or above $25k.')}
+ if(d.acv>=25000&&g.includes('leadership')&&d.discount>0.30)why.push('ACV is also over $25k, but leadership is only asked once.');
+ return{decision:g.length?'needs_approval':'auto_approve',gates:g,why:why.length?why:['Within policy: discount ≤ 15%, standard terms, under $25k.']}}
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+function sim(){const d={tier:$('s-tier').value,terms:$('s-terms').value,acv:+$('s-acv').value,discount:$('s-disc').value/100};
+ $('l-acv').textContent=money(d.acv);$('l-disc').textContent=$('s-disc').value+'%';const r=route(d);
+ $('r-dec').textContent={no_quote:'No quote',auto_approve:'Auto-approved',needs_approval:'Needs approval'}[r.decision];
+ $('r-gates').innerHTML=r.gates.length?r.gates.map(x=>`<span class="pill warn">${G[x]}</span>`).join(' '):'<span class="pill good">No gates</span>';
+ $('r-why').innerHTML=r.why.map(w=>`<li>${w}</li>`).join('')}
+['s-tier','s-terms','s-acv','s-disc'].forEach(i=>$(i).oninput=sim);sim();
+function quote(d){const lp=d.discount<1?Math.round(d.acv/(1-d.discount)):d.acv;const f={deal_id:d.deal_id,date:new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}),company:d.company,contact:d.contact,tier:d.tier,terms:d.terms,
+ list_price:lp.toLocaleString('en-US'),discount_pct:Math.round(d.discount*100),discount_amt:(lp-d.acv).toLocaleString('en-US'),acv:d.acv.toLocaleString('en-US'),terms_note:TN[d.terms]||''};
+ let h=TPL;for(const k in f)h=h.split('{{'+k+'}}').join(esc(f[k]));$('quote').srcdoc=h.replace('<style>','<style>body{padding:28px}');$('q-note').innerHTML='Quote for <b>'+esc(d.deal_id)+' · '+esc(d.company)+'</b>, rendered from <code>templates/quote.html</code>. List price is rebuilt from the discounted ACV so the maths reconciles.'}
+let auto=0,need=0;$('deals').innerHTML=DEALS.map((d,i)=>{const r=route(d);r.decision==='auto_approve'?auto++:r.decision==='needs_approval'&&need++;
+ return `<tr data-i="${i}" style="${r.decision==='no_quote'?'opacity:.6':'cursor:pointer'}"><td>${esc(d.deal_id)}</td><td>${esc(d.company)}</td><td>${esc(d.tier)}</td><td class="n">${money(d.acv)}</td><td class="n">${Math.round(d.discount*100)}%</td><td>${esc(d.terms)}</td><td>${r.decision==='no_quote'?'<span class="pill">No quote</span>':r.gates.length?r.gates.map(x=>`<span class="pill warn">${G[x]}</span>`).join(' '):'<span class="pill good">Auto-approve</span>'}</td></tr>`}).join('');
+$('t-auto').textContent=auto;$('t-need').textContent=need;
+$('deals').onclick=e=>{const tr=e.target.closest('tr');if(!tr)return;const d=DEALS[+tr.dataset.i];if(d.tier!=='Free'){quote(d);$('quote').scrollIntoView({behavior:'smooth',block:'center'})}};
+quote(DEALS.find(d=>d.deal_id==='PLT-0010')||DEALS.find(d=>d.tier!=='Free'));
+</script>
+</body>
+</html>
